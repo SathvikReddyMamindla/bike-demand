@@ -1,0 +1,7 @@
+.git
+.venv
+node_modules
+.env
+model.ipynb
+docs
+tests

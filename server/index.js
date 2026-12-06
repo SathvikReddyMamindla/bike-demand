@@ -2,6 +2,7 @@
 // then the Node web app (port 8000). Stopping Node (Ctrl+C) also stops Python.
 const config = require('./config');
 const app = require('./app');
+const { ensureDatabase } = require('./db-init');
 const { startModelService, waitForModel } = require('./model-process');
 
 async function main() {
@@ -9,6 +10,8 @@ async function main() {
   const stop = () => { if (child) child.kill(); process.exit(0); };
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
+
+  if (config.autoSetupDb) await ensureDatabase();
 
   app.listen(config.port, () => console.log(`Smart Mobility app: http://localhost:${config.port}`));
   console.log((await waitForModel(60))

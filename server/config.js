@@ -7,11 +7,21 @@ require('dotenv').config({ path: path.join(ROOT, '.env'), quiet: true });
 const modelPort = Number(process.env.MODEL_PORT || 8001);
 const dbHost = process.env.DB_HOST || '127.0.0.1';
 
+// Cloud MySQL providers (Aiven, TiDB, etc.) require TLS; enable via DB_SSL=true.
+function buildDbSsl() {
+  if (process.env.DB_SSL !== 'true') return undefined;
+  if (process.env.DB_SSL_CA) {
+    return { ca: process.env.DB_SSL_CA.replace(/\\n/g, '\n'), rejectUnauthorized: true };
+  }
+  return { rejectUnauthorized: process.env.DB_SSL_STRICT === 'true' };
+}
+
 module.exports = {
   ROOT,
   port: Number(process.env.PORT || 8000),
   modelPort,
   modelUrl: `http://127.0.0.1:${modelPort}`,
+  autoSetupDb: process.env.AUTO_SETUP_DB === 'true',
   db: {
     host: dbHost,
     // MySQL 8's default login (caching_sha2_password) needs the server's public key when TLS is off.
@@ -21,6 +31,7 @@ module.exports = {
     user: process.env.DB_USER || 'root',
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'smart_mobility',
+    ssl: buildDbSsl(),
   },
   sessionHours: 8,
   lockout: { maxAttempts: 5, minutes: 10 },
