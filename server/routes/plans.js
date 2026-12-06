@@ -39,7 +39,7 @@ router.get('/', allow('plan.read'), async (req, res) => {
   res.json(await query(
     `SELECT ${PLAN_COLUMNS}, SUM(h.balance < 0) AS hours_short, MAX(h.bikes_needed) AS max_bikes_needed, SUM(h.predicted) AS total_predicted
      ${PLAN_JOINS} LEFT JOIN capacity_plan_hours h ON h.plan_id = p.id
-     WHERE ${where} GROUP BY p.id ORDER BY ${order}`, params));
+     WHERE ${where} GROUP BY p.id, u.name, r.name, c.name ORDER BY ${order}`, params));
 });
 
 router.get('/:id', allow('plan.read'), async (req, res) => {
