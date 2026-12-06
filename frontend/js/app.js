@@ -32,7 +32,7 @@ function showSignedOut() {
 }
 
 function drawNav(current) {
-  const items = [...MENUS[user.role], ['account', 'Account']];
+  const items = MENUS[user.role];
   const nav = document.getElementById('nav');
   nav.replaceChildren(...items.map(([key, label]) =>
     h('a', { href: `#/${key}`, 'aria-current': key === current ? 'page' : null }, label)));
@@ -42,7 +42,7 @@ function drawNav(current) {
   document.getElementById('who').replaceChildren(
     h('span', { class: `role-chip role-${user.role}` }, user.role),
     h('span', { class: 'who-name' }, user.name),
-    h('button', { class: 'btn ghost', type: 'button', onClick: signOut }, 'Sign out'));
+    h('button', { class: 'btn ghost', type: 'button', onClick: signOut }, 'Switch role'));
 }
 
 async function signOut() {

@@ -59,6 +59,15 @@ router.post('/login', async (req, res) => {
   res.json({ user: { id: user.id, name: user.name, email: user.email, role: user.role } });
 });
 
+router.post('/enter', async (req, res) => {
+  const role = req.body.role;
+  if (!['admin', 'planner', 'supervisor'].includes(role)) throw badRequest('Choose Admin, Planner or Supervisor.');
+  const [user] = await query('SELECT id, name, email, role FROM users WHERE role = ? ORDER BY id LIMIT 1', [role]);
+  if (!user) throw new AppError(404, 'ROLE_UNAVAILABLE', `No ${role} user is available.`);
+  await createSession(res, user.id);
+  res.json({ user });
+});
+
 router.post('/logout', async (req, res) => {
   await endSession(req, res);
   res.json({ ok: true });

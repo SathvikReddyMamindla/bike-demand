@@ -286,6 +286,18 @@ main.auth { max-width: none; padding: 0; }
 .login-card .tabs button { flex: 1; }
 .login-card form { display: grid; gap: var(--s3); }
 .login-card input, .login-card select, .login-card .btn { width: 100%; }
+.role-picker { max-width: 460px; }
+.role-picker-title { margin: 0 0 var(--s1); font-size: 20px; }
+.role-picker-sub { margin: 0 0 var(--s4); color: var(--muted); font-size: 13px; }
+.role-options { display: grid; gap: var(--s3); }
+.role-option { display: grid; gap: var(--s2); text-align: left; width: 100%; padding: var(--s4); background: var(--canvas);
+  border: 1px solid var(--line); border-radius: var(--r-card); cursor: pointer; font: inherit; color: var(--ink);
+  transition: border-color .15s, background .15s; }
+.role-option:hover:not(:disabled) { border-color: var(--ink); background: var(--card); }
+.role-option:disabled { opacity: .6; cursor: progress; }
+.role-option-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.role-option-arrow { color: var(--muted); font-size: 15px; }
+.role-option-desc { color: var(--muted); font-size: 13px; line-height: 1.45; }
 @media (max-width: 760px) {
   .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .login-art { padding: var(--s4) var(--s5); }

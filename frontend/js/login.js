@@ -1,58 +1,62 @@
-// Sign in / Create account. A dark panel with only the application name and a decorative 24-bar curve; on the
-// right, a card with the two tabs and the form. No other text.
+// Landing page without login credentials: choose Admin, Supervisor, or Planner directly.
 import { api } from './api.js';
-import { h, put, field, setStatus, demandBars } from './ui.js';
+import { h, put, setStatus, demandBars } from './ui.js';
+
+const ROLES = [
+  {
+    role: 'admin',
+    title: 'Admin',
+    description: 'Review submitted plans, run Prediction Studio, inspect Insights, and manage users.',
+  },
+  {
+    role: 'supervisor',
+    title: 'Supervisor',
+    description: 'Carry out approved plans, follow street checklists, and book low-hour jobs.',
+  },
+  {
+    role: 'planner',
+    title: 'Planner',
+    description: 'Forecast hourly bike demand and draft or submit capacity plans.',
+  },
+];
 
 export function renderLogin(root, onSignedIn) {
-  let mode = 'signin';
   const status = h('p', { class: 'status-line', role: 'alert' });
-  const form = h('form', { novalidate: true });
-  const tabSignIn = h('button', { type: 'button', role: 'tab', id: 'tab-signin', 'aria-controls': 'auth-form', onClick: () => show('signin') }, 'Sign in');
-  const tabRegister = h('button', { type: 'button', role: 'tab', id: 'tab-register', 'aria-controls': 'auth-form', onClick: () => show('register') }, 'Create account');
-  form.id = 'auth-form';
+  const buttons = [];
 
-  function show(next) {
-    mode = next;
-    tabSignIn.setAttribute('aria-selected', String(mode === 'signin'));
-    tabRegister.setAttribute('aria-selected', String(mode === 'register'));
-    form.setAttribute('aria-labelledby', mode === 'signin' ? 'tab-signin' : 'tab-register');
-    setStatus(status, '');
-    const email = h('input', { name: 'email', type: 'email', autocomplete: 'username', required: true });
-    const password = h('input', { name: 'password', type: 'password', required: true,
-      autocomplete: mode === 'signin' ? 'current-password' : 'new-password', minlength: mode === 'register' ? 8 : null });
-    put(form, 
-      mode === 'register' ? field('Name', h('input', { name: 'name', autocomplete: 'name', required: true, maxlength: 80 })) : null,
-      field('Email', email),
-      field('Password', password, mode === 'register' ? 'At least 8 characters, with a letter and a digit.' : null),
-      mode === 'register' ? field('Role', h('select', { name: 'role' },
-        h('option', { value: 'planner' }, 'Planner'), h('option', { value: 'supervisor' }, 'Supervisor'))) : null,
-      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'submit' }, mode === 'signin' ? 'Sign in' : 'Create account')),
-      status);
-    form.querySelector('input').focus();
-  }
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const body = Object.fromEntries(new FormData(form));
-    const button = form.querySelector('button[type=submit]');
-    button.disabled = true;
-    setStatus(status, mode === 'signin' ? 'Signing in…' : 'Creating the account…');
+  async function enterRole(role, title) {
+    buttons.forEach((b) => { b.disabled = true; });
+    setStatus(status, `Opening ${title}…`);
     try {
-      const { user } = await api(mode === 'signin' ? '/auth/login' : '/auth/register', { method: 'POST', body });
+      const { user } = await api('/auth/enter', { method: 'POST', body: { role } });
       onSignedIn(user);
     } catch (error) {
       setStatus(status, error.message, true);
-      button.disabled = false;
+      buttons.forEach((b) => { b.disabled = false; });
     }
-  });
+  }
+
+  for (const item of ROLES) {
+    const button = h('button', {
+      type: 'button',
+      class: 'role-option',
+      onClick: () => enterRole(item.role, item.title),
+    },
+    h('span', { class: 'role-option-head' },
+      h('span', { class: `role-chip role-${item.role}` }, item.title),
+      h('span', { class: 'role-option-arrow', 'aria-hidden': 'true' }, '→')),
+    h('span', { class: 'role-option-desc' }, item.description));
+    buttons.push(button);
+  }
 
   put(root, h('section', { class: 'login' },
     h('div', { class: 'login-art' },
       h('h1', {}, 'City-Wide Bicycle Demand Forecasting & Capacity Allocation'),
       demandBars('login-bars')),
     h('div', { class: 'login-side' },
-      h('div', { class: 'login-card' },
-        h('div', { class: 'tabs segmented', role: 'tablist', 'aria-label': 'Account' }, tabSignIn, tabRegister),
-        form))));
-  show('signin');
+      h('div', { class: 'login-card role-picker' },
+        h('h2', { class: 'role-picker-title' }, 'Select a workspace'),
+        h('p', { class: 'role-picker-sub' }, 'Choose a role to open the application without login credentials.'),
+        h('div', { class: 'role-options' }, buttons),
+        status))));
 }

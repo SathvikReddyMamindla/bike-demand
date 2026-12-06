@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: smart-mobility
+    name: bike-demand
     runtime: docker
     plan: free
     healthCheckPath: /api/health
